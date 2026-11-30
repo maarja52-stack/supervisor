@@ -118,6 +118,10 @@ const timePlannerRoomTypes = [
   { key: 'superior', label: 'Superior', minutes: standardRoomTimes.Superior },
   { key: 'suite', label: 'Suite', minutes: standardRoomTimes.Suite },
 ];
+const timePlannerStayoverTypes = [
+  { key: 'stayover', label: 'Regular stayover', minutes: 10 },
+  { key: 'stayoverLinenChange', label: 'Stayover with linen change', minutes: 20 },
+];
 const timePlannerExtras = [
   { key: 'twin', label: 'Twin setup', minutes: 10 },
   { key: 'double', label: 'Double setup', minutes: 10 },
@@ -176,7 +180,18 @@ const loadState = () => {
       currentView: parsed.currentView === 'rooms' ? 'dashboard' : parsed.currentView,
       employees: Array.isArray(parsed.employees) ? parsed.employees : defaultEmployees,
       timePlan: Array.isArray(parsed.timePlan)
-        ? parsed.timePlan.map((row) => ({ ...row, startTime: row.startTime ?? '08:00' }))
+        ? parsed.timePlan.map((row) => {
+          const hasStayoverCounts = Object.prototype.hasOwnProperty.call(row, 'stayover')
+            || Object.prototype.hasOwnProperty.call(row, 'stayoverLinenChange');
+          return {
+            ...row,
+            startTime: row.startTime ?? '08:00',
+            stayover: row.stayover ?? (hasStayoverCounts
+              ? 0
+              : (Number(row.stayoverComfort) || 0) + (Number(row.stayoverSuperior) || 0) + (Number(row.stayoverSuite) || 0)),
+            stayoverLinenChange: row.stayoverLinenChange ?? 0,
+          };
+        })
         : [],
       supervisors: Array.isArray(parsed.supervisors) ? parsed.supervisors : defaultSupervisors,
       sections: parsed.sections?.length ? parsed.sections : JSON.parse(JSON.stringify(baseSections)),
@@ -525,9 +540,8 @@ const createTimePlanRow = () => ({
   departureComfort: 0,
   departureSuperior: 0,
   departureSuite: 0,
-  stayoverComfort: 0,
-  stayoverSuperior: 0,
-  stayoverSuite: 0,
+  stayover: 0,
+  stayoverLinenChange: 0,
   twin: 0,
   double: 0,
   extraBed: 0,
@@ -538,7 +552,9 @@ const getTimePlanRowMinutes = (row) => (
   timePlannerRoomTypes.reduce((total, roomType) => (
     total
     + (Number(row[`departure${roomType.label}`]) || 0) * roomType.minutes
-    + (Number(row[`stayover${roomType.label}`]) || 0) * roomType.minutes
+  ), 0)
+  + timePlannerStayoverTypes.reduce((total, stayoverType) => (
+    total + (Number(row[stayoverType.key]) || 0) * stayoverType.minutes
   ), 0)
   + timePlannerExtras.reduce((total, extra) => total + (Number(row[extra.key]) || 0) * extra.minutes, 0)
 );
@@ -611,7 +627,8 @@ const renderTimePlanner = () => {
 
       <div class="surface panel" style="margin-bottom:18px;">
         <h2>Room and service time standards</h2>
-        <p class="fine-print" style="margin-bottom:0;">Comfort 30 min · Superior 40 min · Suite 50 min. Departures and stayovers use the same standards.</p>
+        <p class="fine-print" style="margin-bottom:0;">Departure rooms: Comfort 30 min · Superior 40 min · Suite 50 min.</p>
+        <p class="fine-print" style="margin-bottom:0;">Stayovers: Regular 10 min · With linen change 20 min (room category does not affect stayover time).</p>
         <p class="fine-print" style="margin-bottom:0;">Additional time per room: Twin setup 10 min · Double setup 10 min · Extra bed 15 min · Baby bed 15 min.</p>
       </div>
 
@@ -651,7 +668,7 @@ const renderTimePlanner = () => {
 
               <h3>Stayovers</h3>
               <div class="planner-counts">
-                ${timePlannerRoomTypes.map((roomType) => renderCountInput(row, `stayover${roomType.label}`, `${roomType.label} rooms`, row[`stayover${roomType.label}`])).join('')}
+                ${timePlannerStayoverTypes.map((stayoverType) => renderCountInput(row, stayoverType.key, `${stayoverType.label} (${stayoverType.minutes} min)`, row[stayoverType.key])).join('')}
               </div>
 
               <h3>Extra bed setup</h3>
