@@ -624,7 +624,7 @@ const renderInspections = () => {
           </div>
         </div>
 
-        <div class="surface panel" style="margin-bottom:18px;">
+        <div id="checklist-standard" class="surface panel" style="margin-bottom:18px;">
           <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; align-items:center; margin-bottom:12px;">
             <h2>02 / Official cleaning standard</h2>
             <span class="tag">${state.version}</span>
@@ -849,7 +849,15 @@ const renderHistory = () => {
             </div>
             <div class="muted">Room status: ${inspection.status || 'Not specified'} · Inspector: ${inspection.inspector} · Housekeeper: ${escapeHtml(getEmployee(inspection.employeeId)?.name || 'Unknown')}</div>
             <div class="fine-print" style="margin-top:8px;">Failed items: ${inspection.failed} · Strengths: ${inspection.positive || 'None recorded'}</div>
-            <div class="fine-print room-time-record">${timing ? `Time: ${timing.actualMinutes} min actual / ${timing.standardMinutes} min standard (${escapeHtml(timing.category)}) · ${formatTimeVariance(timing.actualMinutes, timing.standardMinutes)}` : 'Time not recorded'}</div>
+            <div style="display:flex; flex-wrap:wrap; align-items:flex-end; gap:10px; margin-top:12px;">
+              <div class="field" style="width:160px;">
+                <label for="inspection-time-${escapeHtml(inspection.id)}">Time spent (minutes)</label>
+                <input id="inspection-time-${escapeHtml(inspection.id)}" type="number" min="0" step="1" inputmode="numeric" data-inspection-time="${escapeHtml(inspection.id)}" value="${escapeHtml(inspection.timeSpentMinutes ?? '')}" placeholder="Not recorded" />
+              </div>
+              <button type="button" class="btn secondary small" data-save-inspection-time="${escapeHtml(inspection.id)}">Save time</button>
+              <span class="fine-print">${timing ? `Standard: ${timing.standardMinutes} min (${escapeHtml(timing.category)})` : `${escapeHtml(inspection.roomCategory || getRoomTimeStandard(inspection.room)?.category || 'Room')} standard: ${Number(inspection.standardTimeMinutes) || getRoomTimeStandard(inspection.room)?.minutes || '—'} min`}</span>
+            </div>
+            <div class="fine-print room-time-record" style="margin-top:6px;">${timing ? `${timing.actualMinutes} min actual · ${formatTimeVariance(timing.actualMinutes, timing.standardMinutes)}` : 'Time not recorded'}</div>
             ${inspection.results?.length ? `
               <details class="record-details">
                 <summary>Checklist results · ${inspection.version || 'Standard'}</summary>
@@ -1287,6 +1295,28 @@ const attachEventHandlers = () => {
       setActiveSection(state.activeSection - 1);
     }
 
+    if (target.matches('[data-save-inspection-time]')) {
+      const inspectionId = target.dataset.saveInspectionTime;
+      const timeInput = document.getElementById(`inspection-time-${inspectionId}`);
+      const value = timeInput?.value ?? '';
+      if (value !== '' && (!Number.isInteger(Number(value)) || Number(value) < 0)) {
+        window.alert('Enter time spent as a whole number of minutes (0 or more).');
+        return;
+      }
+
+      const inspection = state.inspections.find((item) => item.id === inspectionId);
+      if (!inspection) {
+        window.alert('Could not find this inspection. Refresh the page and try again.');
+        return;
+      }
+
+      inspection.timeSpentMinutes = value === '' ? '' : Number(value);
+      saveState();
+      syncInspectionToGoogle(inspection);
+      renderNavigation();
+      return;
+    }
+
     if (target.id === 'publish-version') {
       const nextSections = state.draftSections.map((section) => ({
         ...section,
@@ -1588,6 +1618,7 @@ const updateInspectionScore = () => {
 };
 
 const setActiveSection = (sectionIndex) => {
+  const previousSection = state.activeSection;
   state.activeSection = Math.max(0, Math.min(sectionIndex, state.sections.length - 1));
   document.querySelectorAll('.tab-btn').forEach((button) => {
     button.classList.toggle('active', Number(button.dataset.sectionIndex) === state.activeSection);
@@ -1596,6 +1627,9 @@ const setActiveSection = (sectionIndex) => {
     panel.classList.toggle('hidden', Number(panel.dataset.sectionPanel) !== state.activeSection);
   });
   saveState();
+  if (state.activeSection !== previousSection) {
+    document.getElementById('checklist-standard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 };
 
 registerGoogleSync();

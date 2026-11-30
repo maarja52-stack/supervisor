@@ -434,9 +434,13 @@ function saveInspection(inspection) {
   const row = headers.map((header) => record[header] ?? '');
 
   const rows = sheet.getDataRange().getValues();
+  const createdAtColumn = headers.indexOf('createdAt');
   let inserted = false;
   for (let index = 1; index < rows.length; index += 1) {
     if ((rows[index][0] || '').toString() === id) {
+      if (createdAtColumn >= 0) {
+        row[createdAtColumn] = rows[index][createdAtColumn] || record.createdAt;
+      }
       sheet.getRange(index + 1, 1, 1, row.length).setValues([row]);
       inserted = true;
       break;
