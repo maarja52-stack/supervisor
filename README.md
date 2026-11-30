@@ -20,7 +20,7 @@ The Reports page lets you choose any employee (including archived employees) and
 
 The inspection form shows each room's category and standard cleaning time: Comfort 30 minutes, Superior 40 minutes, and Suite 50 minutes. Enter the actual minutes spent to see whether the room was over or under its standard. The room category, standard, and entered time are saved with the inspection, synced through Google, and shown in inspection history and employee reports. Time spent can also be updated after completion from the inspection's history card. Reports total the recorded minutes over and under standard; inspections without a time entry are excluded from those totals.
 
-The Time Planner page estimates each employee's workload from departure and stayover counts using the same room standards. It adds 10 minutes per twin or double setup and 15 minutes per extra bed or baby bed. Planner assignments are saved in that browser.
+The Time Planner page estimates each employee's workload from departure and stayover counts using the same room standards. It adds 10 minutes per twin or double setup and 15 minutes per extra bed or baby bed. Enter a custom start time for each employee to see an estimated finish time; the schedule adds 30 minutes for trolley setup and an unpaid 30-minute lunch. Planner assignments and start times are saved in that browser.
 
 The frontend submits through a hidden form/iframe so it can receive Apps Script responses without browser CORS blocking. Whenever `Code.gs` changes, update the existing Apps Script deployment to a new version.
 
