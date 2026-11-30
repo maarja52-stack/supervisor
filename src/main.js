@@ -113,6 +113,17 @@ const rooms = [
 ];
 
 const standardRoomTimes = { Comfort: 30, Superior: 40, Suite: 50 };
+const timePlannerRoomTypes = [
+  { key: 'comfort', label: 'Comfort', minutes: standardRoomTimes.Comfort },
+  { key: 'superior', label: 'Superior', minutes: standardRoomTimes.Superior },
+  { key: 'suite', label: 'Suite', minutes: standardRoomTimes.Suite },
+];
+const timePlannerExtras = [
+  { key: 'twin', label: 'Twin setup', minutes: 10 },
+  { key: 'double', label: 'Double setup', minutes: 10 },
+  { key: 'extraBed', label: 'Extra bed', minutes: 15 },
+  { key: 'babyBed', label: 'Baby bed', minutes: 15 },
+];
 const getRoomTimeStandard = (roomNumber) => {
   const room = rooms.find((currentRoom) => currentRoom.number === String(roomNumber));
   return room ? { category: room.category, minutes: standardRoomTimes[room.category] } : null;
@@ -144,6 +155,7 @@ const defaultState = {
   employees: defaultEmployees,
   supervisors: defaultSupervisors,
   inspections: [],
+  timePlan: [],
   version: 'HVN-100-v1',
   sections: JSON.parse(JSON.stringify(baseSections)),
   activeSection: 0,
@@ -161,6 +173,7 @@ const loadState = () => {
       ...parsed,
       currentView: parsed.currentView === 'rooms' ? 'dashboard' : parsed.currentView,
       employees: Array.isArray(parsed.employees) ? parsed.employees : defaultEmployees,
+      timePlan: Array.isArray(parsed.timePlan) ? parsed.timePlan : [],
       supervisors: Array.isArray(parsed.supervisors) ? parsed.supervisors : defaultSupervisors,
       sections: parsed.sections?.length ? parsed.sections : JSON.parse(JSON.stringify(baseSections)),
       draftSections: parsed.draftSections?.length ? parsed.draftSections : JSON.parse(JSON.stringify(baseSections)),
@@ -427,6 +440,7 @@ const renderNavigation = () => {
     { key: 'inspections', label: 'Inspections' },
     { key: 'employees', label: 'Employees' },
     { key: 'history', label: 'Inspection History' },
+    { key: 'time-planner', label: 'Time Planner' },
     { key: 'reports', label: 'Reports' },
     { key: 'settings', label: 'Settings' },
   ];
@@ -491,11 +505,136 @@ const renderCurrentView = () => {
       return renderHistory();
     case 'reports':
       return renderReports();
+    case 'time-planner':
+      return renderTimePlanner();
     case 'settings':
       return renderSettings();
     default:
       return renderDashboard();
   }
+};
+
+const createTimePlanRow = () => ({
+  id: crypto.randomUUID(),
+  employeeId: '',
+  departureComfort: 0,
+  departureSuperior: 0,
+  departureSuite: 0,
+  stayoverComfort: 0,
+  stayoverSuperior: 0,
+  stayoverSuite: 0,
+  twin: 0,
+  double: 0,
+  extraBed: 0,
+  babyBed: 0,
+});
+
+const getTimePlanRowMinutes = (row) => (
+  timePlannerRoomTypes.reduce((total, roomType) => (
+    total
+    + (Number(row[`departure${roomType.label}`]) || 0) * roomType.minutes
+    + (Number(row[`stayover${roomType.label}`]) || 0) * roomType.minutes
+  ), 0)
+  + timePlannerExtras.reduce((total, extra) => total + (Number(row[extra.key]) || 0) * extra.minutes, 0)
+);
+
+const formatDuration = (minutes) => {
+  const hours = Math.floor(minutes / 60);
+  const remainingMinutes = minutes % 60;
+  if (!hours) return `${remainingMinutes} min`;
+  if (!remainingMinutes) return `${hours} hr`;
+  return `${hours} hr ${remainingMinutes} min`;
+};
+
+const renderTimePlanner = () => {
+  const rows = Array.isArray(state.timePlan) ? state.timePlan : [];
+  const totalMinutes = rows.reduce((total, row) => total + getTimePlanRowMinutes(row), 0);
+  const assignedEmployeeCount = rows.filter((row) => row.employeeId).length;
+  const assignedEmployeeIds = new Set(rows.map((row) => row.employeeId).filter(Boolean));
+  const nextEmployee = state.employees.find((employee) => !assignedEmployeeIds.has(employee.id));
+  const employeeOptionsForRow = (row) => {
+    const assignedElsewhere = new Set(rows
+      .filter((otherRow) => otherRow.id !== row.id)
+      .map((otherRow) => otherRow.employeeId)
+      .filter(Boolean));
+    return state.employees
+      .filter((employee) => !assignedElsewhere.has(employee.id) || employee.id === row.employeeId)
+      .map((employee) => `<option value="${escapeHtml(employee.id)}" ${employee.id === row.employeeId ? 'selected' : ''}>${escapeHtml(employee.name)}${employee.active ? '' : ' (Archived)'}</option>`)
+      .join('');
+  };
+  const renderCountInput = (row, key, label, value) => `
+    <div class="field">
+      <label for="planner-${escapeHtml(row.id)}-${key}">${label}</label>
+      <input class="planner-count-input" id="planner-${escapeHtml(row.id)}-${key}" type="number" min="0" step="1" inputmode="numeric" data-planner-row="${escapeHtml(row.id)}" data-planner-field="${key}" value="${escapeHtml(value ?? 0)}" />
+    </div>
+  `;
+
+  return `
+    <section class="section active">
+      <div class="section-header">
+        <div>
+          <p class="eyebrow">Daily workload estimate</p>
+          <h1>Time Planner</h1>
+          <p class="muted">Estimate room cleaning time per employee using the standard times and additional bed setup minutes.</p>
+        </div>
+      </div>
+
+      <div class="report-summary">
+        <article class="surface metric"><div class="label">Assigned employees</div><div class="value" id="planner-employee-count">${assignedEmployeeCount}</div></article>
+        <article class="surface metric"><div class="label">Total estimated time</div><div class="value" id="planner-total-time">${formatDuration(totalMinutes)}</div></article>
+      </div>
+
+      <div class="surface panel" style="margin-bottom:18px;">
+        <h2>Room and service time standards</h2>
+        <p class="fine-print" style="margin-bottom:0;">Comfort 30 min · Superior 40 min · Suite 50 min. Departures and stayovers use the same standards.</p>
+        <p class="fine-print" style="margin-bottom:0;">Additional time per room: Twin setup 10 min · Double setup 10 min · Extra bed 15 min · Baby bed 15 min.</p>
+      </div>
+
+      <div id="time-planner-people" class="profile-list">
+        ${rows.length ? rows.map((row) => {
+          const employee = getEmployee(row.employeeId);
+          return `
+            <article class="surface profile-card planner-person" data-planner-person="${escapeHtml(row.id)}">
+              <div class="planner-person-heading">
+                <div class="field planner-employee-field">
+                  <label for="planner-employee-${escapeHtml(row.id)}">Employee</label>
+                  <select id="planner-employee-${escapeHtml(row.id)}" data-planner-employee="${escapeHtml(row.id)}">
+                    <option value="">Choose employee</option>
+                    ${employeeOptionsForRow(row)}
+                  </select>
+                </div>
+                <div class="planner-person-total">
+                  <span class="label">Estimated time${employee ? ` · ${escapeHtml(employee.name)}` : ''}</span>
+                  <strong id="planner-person-total-${escapeHtml(row.id)}">${formatDuration(getTimePlanRowMinutes(row))}</strong>
+                </div>
+                <button type="button" class="btn secondary small planner-remove" data-remove-planner-row="${escapeHtml(row.id)}" aria-label="Remove ${escapeHtml(employee?.name || 'person')}">Remove</button>
+              </div>
+
+              <h3>Departures</h3>
+              <div class="planner-counts">
+                ${timePlannerRoomTypes.map((roomType) => renderCountInput(row, `departure${roomType.label}`, `${roomType.label} rooms`, row[`departure${roomType.label}`])).join('')}
+              </div>
+
+              <h3>Stayovers</h3>
+              <div class="planner-counts">
+                ${timePlannerRoomTypes.map((roomType) => renderCountInput(row, `stayover${roomType.label}`, `${roomType.label} rooms`, row[`stayover${roomType.label}`])).join('')}
+              </div>
+
+              <h3>Extra bed setup</h3>
+              <div class="planner-counts">
+                ${timePlannerExtras.map((extra) => renderCountInput(row, extra.key, `${extra.label} rooms (+${extra.minutes} min each)`, row[extra.key])).join('')}
+              </div>
+            </article>
+          `;
+        }).join('') : '<div class="surface panel">Add an employee to start estimating cleaning time.</div>'}
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn primary" id="add-planner-person" ${nextEmployee ? '' : 'disabled'}>Add employee</button>
+      </div>
+      ${state.employees.length ? '' : '<p class="fine-print">Add employees on the Employees page before creating a time plan.</p>'}
+    </section>
+  `;
 };
 
 const renderDashboard = () => {
@@ -1097,6 +1236,16 @@ const attachEventHandlers = () => {
   document.addEventListener('change', async (event) => {
     const target = event.target;
 
+    if (target.matches('[data-planner-employee]')) {
+      const row = state.timePlan.find((item) => item.id === target.dataset.plannerEmployee);
+      if (row) {
+        row.employeeId = target.value;
+        saveState();
+        renderNavigation();
+      }
+      return;
+    }
+
     if (target.id === 'inspection-room') {
       updateRoomTimePreview();
     }
@@ -1278,6 +1427,26 @@ const attachEventHandlers = () => {
 
     if (target.closest('[data-back]')) {
       state.currentView = viewHistory.pop() || 'dashboard';
+      saveState();
+      renderNavigation();
+      return;
+    }
+
+    if (target.closest('#add-planner-person')) {
+      const assignedIds = new Set(state.timePlan.map((row) => row.employeeId).filter(Boolean));
+      const employee = state.employees.find((current) => !assignedIds.has(current.id));
+      if (!employee) return;
+      const row = createTimePlanRow();
+      row.employeeId = employee.id;
+      state.timePlan.push(row);
+      saveState();
+      renderNavigation();
+      return;
+    }
+
+    const removePlannerRow = target.closest('[data-remove-planner-row]');
+    if (removePlannerRow) {
+      state.timePlan = state.timePlan.filter((row) => row.id !== removePlannerRow.dataset.removePlannerRow);
       saveState();
       renderNavigation();
       return;
@@ -1563,6 +1732,24 @@ const attachEventHandlers = () => {
 
   document.addEventListener('input', (event) => {
     const target = event.target;
+    if (target.matches('[data-planner-field]')) {
+      const row = state.timePlan.find((item) => item.id === target.dataset.plannerRow);
+      const value = target.value;
+      if (row && (value === '' || (Number.isInteger(Number(value)) && Number(value) >= 0))) {
+        row[target.dataset.plannerField] = value === '' ? '' : Number(value);
+        saveState();
+        const rowTotal = document.getElementById(`planner-person-total-${row.id}`);
+        const grandTotal = document.getElementById('planner-total-time');
+        if (rowTotal) rowTotal.textContent = formatDuration(getTimePlanRowMinutes(row));
+        if (grandTotal) {
+          grandTotal.textContent = formatDuration(
+            state.timePlan.reduce((total, item) => total + getTimePlanRowMinutes(item), 0)
+          );
+        }
+      }
+      return;
+    }
+
     if (target.id === 'inspection-time-spent') {
       updateRoomTimePreview();
     }

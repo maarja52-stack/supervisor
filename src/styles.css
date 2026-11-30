@@ -388,6 +388,38 @@ h3 {
   margin-bottom: 14px;
 }
 
+.planner-person-heading {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) auto auto;
+  gap: 14px;
+  align-items: end;
+}
+
+.planner-person-total {
+  display: grid;
+  gap: 4px;
+  padding-bottom: 8px;
+}
+
+.planner-person-total strong {
+  font-family: "Fraunces", serif;
+  font-size: 1.4rem;
+}
+
+.planner-person h3 {
+  margin: 20px 0 8px;
+}
+
+.planner-counts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.planner-count-input {
+  width: 100%;
+}
+
 .field {
   display: block;
 }
@@ -400,6 +432,7 @@ h3 {
 }
 
 input[type="date"],
+input[type="number"],
 input[type="text"],
 select,
 textarea {
@@ -415,6 +448,7 @@ textarea {
 }
 
 input[type="date"]:focus,
+input[type="number"]:focus,
 input[type="text"]:focus,
 select:focus,
 textarea:focus {
@@ -925,6 +959,10 @@ textarea {
   .field-grid {
     grid-template-columns: 1fr 1fr;
   }
+
+  .planner-counts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 700px) {
@@ -1046,6 +1084,7 @@ textarea {
 
   .metric-grid,
   .field-grid,
+  .planner-counts,
   .section-tabs,
   .choice-grid,
   .room-card .row,
@@ -1083,6 +1122,14 @@ textarea {
   .album-controls {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .planner-person-heading {
+    grid-template-columns: 1fr;
+  }
+
+  .planner-remove {
+    width: 100%;
   }
 }
 
