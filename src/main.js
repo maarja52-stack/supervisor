@@ -173,6 +173,8 @@ const loadState = () => {
 let state = loadState();
 const viewHistory = [];
 let generatedReport = null;
+let selectedHistoryRoom = '101';
+let selectedHistoryEmployee = '';
 
 const saveState = () => {
   try {
@@ -819,8 +821,14 @@ const renderEmployees = () => {
 };
 
 const renderHistory = () => {
-  const selectedRoom = document.querySelector('#history-room')?.value || '101';
-  const roomInspections = state.inspections.filter((inspection) => inspection.room === selectedRoom);
+  const selectedRoom = document.querySelector('#history-room')?.value || selectedHistoryRoom;
+  const selectedEmployee = document.querySelector('#history-employee')?.value ?? selectedHistoryEmployee;
+  selectedHistoryRoom = selectedRoom;
+  selectedHistoryEmployee = selectedEmployee;
+  const roomInspections = state.inspections.filter((inspection) => (
+    inspection.room === selectedRoom
+    && (!selectedEmployee || inspection.employeeId === selectedEmployee)
+  ));
 
   return `
     <section class="section active">
@@ -831,11 +839,20 @@ const renderHistory = () => {
         </div>
       </div>
 
-      <div class="field" style="max-width: 240px; margin-bottom: 18px;">
-        <label for="history-room">Filter by room</label>
-        <select id="history-room">
-          ${rooms.map((room) => `<option value="${room.number}" ${room.number === selectedRoom ? 'selected' : ''}>Room ${room.number}</option>`).join('')}
-        </select>
+      <div class="field-grid" style="max-width: 600px; margin-bottom: 18px;">
+        <div class="field">
+          <label for="history-room">Filter by room</label>
+          <select id="history-room">
+            ${rooms.map((room) => `<option value="${room.number}" ${room.number === selectedRoom ? 'selected' : ''}>Room ${room.number}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field">
+          <label for="history-employee">Filter by employee</label>
+          <select id="history-employee">
+            <option value="" ${selectedEmployee ? '' : 'selected'}>All employees</option>
+            ${state.employees.map((employee) => `<option value="${escapeHtml(employee.id)}" ${employee.id === selectedEmployee ? 'selected' : ''}>${escapeHtml(employee.name)}${employee.active ? '' : ' (Archived)'}</option>`).join('')}
+          </select>
+        </div>
       </div>
 
       <div class="history-list">
@@ -874,7 +891,7 @@ const renderHistory = () => {
             ` : ''}
           </article>
         `;
-        }).join('') : '<div class="surface panel">No inspection history for this room yet.</div>'}
+        }).join('') : '<div class="surface panel">No inspection history matches the selected filters.</div>'}
       </div>
     </section>
   `;
@@ -1084,7 +1101,9 @@ const attachEventHandlers = () => {
       updateRoomTimePreview();
     }
 
-    if (target.id === 'history-room') {
+    if (target.id === 'history-room' || target.id === 'history-employee') {
+      if (target.id === 'history-room') selectedHistoryRoom = target.value;
+      if (target.id === 'history-employee') selectedHistoryEmployee = target.value;
       renderNavigation();
       return;
     }
@@ -1274,13 +1293,10 @@ const attachEventHandlers = () => {
 
     if (target.matches('.room-history')) {
       const roomNumber = target.dataset.room;
+      selectedHistoryRoom = roomNumber;
       state.currentView = 'history';
       saveState();
       renderNavigation();
-      requestAnimationFrame(() => {
-        const roomSelect = document.getElementById('history-room');
-        if (roomSelect) roomSelect.value = roomNumber;
-      });
     }
 
     if (target.matches('.tab-btn')) {
