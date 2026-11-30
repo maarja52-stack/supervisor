@@ -927,7 +927,7 @@ const renderReports = () => {
         </div>
         <div class="form-actions">
           <button type="button" class="btn primary" id="generate-report">Generate report</button>
-          <button type="button" class="btn secondary" id="export-report" ${reportIsCurrent ? '' : 'disabled'}>Print / Save as PDF</button>
+          <button type="button" class="btn secondary" id="export-report">Print / Save as PDF</button>
         </div>
         <p class="fine-print">Choose any date range, including the last six months. In the print dialog, select “Save as PDF” to download a PDF.</p>
       </div>
@@ -1334,7 +1334,8 @@ const attachEventHandlers = () => {
       renderNavigation();
     }
 
-    if (target.id === 'generate-report') {
+    if (target.closest('#generate-report, #export-report')) {
+      const shouldPrint = Boolean(target.closest('#export-report'));
       const employeeId = document.getElementById('report-employee')?.value;
       const start = document.getElementById('report-start')?.value;
       const end = document.getElementById('report-end')?.value;
@@ -1352,6 +1353,8 @@ const attachEventHandlers = () => {
           .sort((left, right) => String(right.date).localeCompare(String(left.date))),
       };
       renderNavigation();
+      if (shouldPrint) window.print();
+      return;
     }
 
     if (target.classList.contains('archive-employee')) {
@@ -1408,9 +1411,6 @@ const attachEventHandlers = () => {
       }
     }
 
-    if (target.id === 'export-report') {
-      window.print();
-    }
   });
 
   document.addEventListener('submit', async (event) => {
