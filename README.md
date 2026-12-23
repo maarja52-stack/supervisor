@@ -1,4 +1,4 @@
-# Hotel V Housekeeping App
+# V&HIS Housekeeping App
 
 Vite-based housekeeping quality app. Working state is stored in the browser. When configured, employee changes, inspections, and photos are also sent to a Google Sheet and the owner's Google Drive through Apps Script. No Google sign-in is used.
 

@@ -1,6 +1,13 @@
 import { registerGoogleSync, getSnapshotFromGoogle, saveAppSettingsToGoogle, saveEmployeeToGoogle, saveInspectionToGoogle, archiveEmployeeInGoogle, deleteEmployeeInGoogle, uploadEmployeePhoto } from './googleIntegration.js';
 import { googleScriptConfig } from './config.js';
 
+const trackingParameters = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
+const cleanUrl = new URL(window.location.href);
+trackingParameters.forEach((parameter) => cleanUrl.searchParams.delete(parameter));
+if (cleanUrl.href !== window.location.href) {
+  window.history.replaceState({}, '', `${cleanUrl.pathname}${cleanUrl.search}${cleanUrl.hash}`);
+}
+
 const app = document.getElementById('app');
 let googleSyncError = '';
 let localSaveError = '';
@@ -179,7 +186,13 @@ const defaultState = {
 };
 
 const loadState = () => {
-  const raw = localStorage.getItem('hotel-v-state');
+  const storageKey = 'vhis-state';
+  const legacyStorageKey = 'hotel-v-state';
+  const legacyRaw = localStorage.getItem(legacyStorageKey);
+  if (!localStorage.getItem(storageKey) && legacyRaw) {
+    localStorage.setItem(storageKey, legacyRaw);
+  }
+  const raw = localStorage.getItem(storageKey);
   if (!raw) return structuredClone(defaultState);
 
   try {
@@ -224,7 +237,7 @@ let selectedHistoryEmployee = '';
 
 const saveState = () => {
   try {
-    localStorage.setItem('hotel-v-state', JSON.stringify(state));
+    localStorage.setItem('vhis-state', JSON.stringify(state));
     localSaveError = '';
     const status = document.querySelector('.google-sync-status');
     if (status) {
@@ -493,7 +506,7 @@ const renderNavigation = () => {
     <div class="app-shell">
       <aside class="sidebar">
         <div>
-          <div class="brand">HOTEL V<span class="dot">.</span></div>
+          <div class="brand">V<span class="amp">&amp;</span>HIS</div>
           <p class="sidebar-caption">Nesplein · Housekeeping performance</p>
           <div class="tag" style="margin-top: 16px;">Housekeeping</div>
         </div>

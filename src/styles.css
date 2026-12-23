@@ -88,7 +88,8 @@ a {
   line-height: 1;
 }
 
-.brand .dot {
+.brand .dot,
+.brand .amp {
   color: var(--accent);
 }
 

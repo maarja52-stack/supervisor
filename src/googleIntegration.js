@@ -14,7 +14,7 @@ export async function callGoogleScript(action, payload = {}) {
   }
 
   const requestId = crypto.randomUUID();
-  const targetName = `hotel-v-google-${requestId}`;
+  const targetName = `vhis-google-${requestId}`;
   const iframe = document.createElement('iframe');
   iframe.name = targetName;
   iframe.title = 'Google Apps Script response';
