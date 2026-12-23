@@ -207,7 +207,7 @@ const loadState = () => {
       ...structuredClone(defaultState),
       ...parsed,
       workingDate: todayISO(),
-      currentView: parsed.currentView === 'rooms' ? 'dashboard' : parsed.currentView,
+      currentView: 'dashboard',
       employees: Array.isArray(parsed.employees) ? parsed.employees : defaultEmployees,
       timePlan: Array.isArray(parsed.timePlan)
         ? parsed.timePlan.map((row) => {
