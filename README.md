@@ -18,6 +18,12 @@ Supervisor names can be edited in the app's Settings page. The shared roster is 
 
 The Reports page lets you choose any employee (including archived employees) and date range, defaults to the previous six months, and summarizes matching inspections. Use **Print / Save as PDF**, then choose **Save as PDF** in the browser's print dialog to save or print the report.
 
+The inspection checklist is the 100-point `HVN-100-v2` standard. It has seven sections: Entrance, wardrobe and minibar (10); Desk, table and coffee facilities (15); Bedroom furniture and dusting (15); Bed presentation (20); Bathroom (25); Floors and carpets (10); and Final presentation and exit (5).
+
+Every checklist item has a fixed point value. Pass earns full points and Fail loses the item's points. Not applicable is excluded from the applicable possible score and the result is recalculated to 100. Every failed item requires a comment; supervisors can record its responsibility and whether the employee corrected it immediately or was sent back. Photos can be attached to failed items where possible.
+
+Performance levels are: 97-100 Excellent, 93-96 Very good, 90-92 Good, 85-89 Needs improvement, and below 85 Unsatisfactory. Original inspection results remain separate from correction comments, correction actions, and attached photos.
+
 The inspection form shows each room's category and standard cleaning time: Comfort 30 minutes, Superior 40 minutes, and Suite 50 minutes. Enter the actual minutes spent to see whether the room was over or under its standard. The room category, standard, and entered time are saved with the inspection, synced through Google, and shown in inspection history and employee reports. Time spent can also be updated after completion from the inspection's history card. Reports total the recorded minutes over and under standard; inspections without a time entry are excluded from those totals.
 
 The Time Planner page estimates each employee's workload from departure room categories and stayover service counts. Departure rooms use the room standards; regular stayovers take 10 minutes and stayovers with a linen change take 20 minutes. It adds 10 minutes per twin or double setup and 15 minutes per extra bed or baby bed. Enter a custom start time for each employee to see an estimated finish time; the schedule adds 30 minutes for trolley setup and an unpaid 30-minute lunch. Planner assignments and start times are saved in that browser.

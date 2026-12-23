@@ -28,70 +28,80 @@ const formatDate = (dateString) => {
 
 const baseSections = [
   {
-    name: 'Bedroom and Bed Presentation',
+    name: 'Entrance, wardrobe and minibar',
     items: [
-      { id: 'bed-1', label: 'Bed correctly made and presented', points: 5 },
-      { id: 'bed-2', label: 'Bed linen clean, fresh and without stains or damage', points: 5 },
-      { id: 'bed-3', label: 'Pillows correctly positioned', points: 3 },
-      { id: 'bed-4', label: 'Mattress and bed protection properly presented', points: 2 },
-      { id: 'bed-5', label: 'Bedside tables and furniture clean', points: 2 },
-      { id: 'bed-6', label: 'Wardrobe and hangers clean and correctly arranged', points: 1 },
-      { id: 'bed-7', label: 'Curtains correctly arranged', points: 1 },
-      { id: 'bed-8', label: 'Room has a fresh, neutral smell', points: 1 },
+      { id: 'entrance-1', label: 'Entrance door, lock and handle', points: 2 },
+      { id: 'entrance-2', label: 'Light switches', points: 1 },
+      { id: 'entrance-3', label: 'Wardrobe and hangers', points: 2 },
+      { id: 'entrance-4', label: 'Luggage rack', points: 1 },
+      { id: 'entrance-5', label: 'Minibar clean, stocked and working', points: 4 },
+    ],
+  },
+  {
+    name: 'Desk, table and coffee facilities',
+    items: [
+      { id: 'desk-1', label: 'Desk and tabletop clean', points: 2 },
+      { id: 'desk-2', label: 'Coffee machine and kettle clean', points: 3 },
+      { id: 'desk-3', label: 'Cups, glasses and teaspoons clean', points: 3 },
+      { id: 'desk-4', label: 'Coffee, tea and sugar stocked', points: 3 },
+      { id: 'desk-5', label: 'Guest information and amenities', points: 2 },
+      { id: 'desk-6', label: 'Chairs clean and correctly positioned', points: 2 },
+    ],
+  },
+  {
+    name: 'Bedroom furniture and dusting',
+    items: [
+      { id: 'furniture-1', label: 'Bedside tables and drawers', points: 3 },
+      { id: 'furniture-2', label: 'Lamps and switches', points: 2 },
+      { id: 'furniture-3', label: 'Windowsills and curtains', points: 2 },
+      { id: 'furniture-4', label: 'Mirrors and furniture', points: 3 },
+      { id: 'furniture-5', label: 'All accessible surfaces dust-free', points: 5 },
+    ],
+  },
+  {
+    name: 'Bed presentation',
+    items: [
+      { id: 'bed-1', label: 'Mattress and mattress protector', points: 3 },
+      { id: 'bed-2', label: 'Sheets clean and stain-free', points: 4 },
+      { id: 'bed-3', label: 'Linen smooth and wrinkle-free', points: 3 },
+      { id: 'bed-4', label: 'Pillows and pillowcases', points: 3 },
+      { id: 'bed-5', label: 'Duvet clean and correctly presented', points: 3 },
+      { id: 'bed-6', label: 'Bed correctly made and aligned', points: 2 },
+      { id: 'bed-7', label: 'Under and around bed clean', points: 2 },
     ],
   },
   {
     name: 'Bathroom',
     items: [
-      { id: 'bath-1', label: 'Toilet thoroughly cleaned and disinfected', points: 4 },
-      { id: 'bath-2', label: 'Shower or bathtub completely clean', points: 5 },
-      { id: 'bath-3', label: 'Shower glass and mirrors spotless', points: 3 },
-      { id: 'bath-4', label: 'Sink, taps and fixtures clean', points: 3 },
-      { id: 'bath-5', label: 'No hairs anywhere in the bathroom', points: 4 },
-      { id: 'bath-6', label: 'Towels clean, undamaged and correctly folded', points: 3 },
-      { id: 'bath-7', label: 'Bathrobes present and correctly presented', points: 2 },
-      { id: 'bath-8', label: 'Bathroom floor and drain clean', points: 1 },
+      { id: 'bath-1', label: 'Washbasin, taps and countertop', points: 3 },
+      { id: 'bath-2', label: 'Mirror clean and streak-free', points: 2 },
+      { id: 'bath-3', label: 'Toilet, including underneath and behind', points: 4 },
+      { id: 'bath-4', label: 'Shower, glass, tiles and drain', points: 5 },
+      { id: 'bath-5', label: 'Chrome clean and free from watermarks', points: 2 },
+      { id: 'bath-6', label: 'Vanity box clean and complete', points: 2 },
+      { id: 'bath-7', label: 'Bathroom glasses clean, polished and stocked', points: 2 },
+      { id: 'bath-8', label: 'Towels and bathmat', points: 3 },
+      { id: 'bath-9', label: 'Toiletries and toilet paper', points: 1 },
+      { id: 'bath-10', label: 'Waste bin empty and clean', points: 1 },
     ],
   },
   {
-    name: 'Dusting and Surfaces',
+    name: 'Floors and carpets',
     items: [
-      { id: 'dust-1', label: 'All visible surfaces dust-free', points: 5 },
-      { id: 'dust-2', label: 'Skirting boards and edges clean', points: 3 },
-      { id: 'dust-3', label: 'Lamps and light fixtures dust-free', points: 2 },
-      { id: 'dust-4', label: 'Doors, handles and frames clean', points: 2 },
-      { id: 'dust-5', label: 'Switches and frequently touched surfaces clean', points: 3 },
+      { id: 'floor-1', label: 'Hard floors vacuumed and mopped', points: 3 },
+      { id: 'floor-2', label: 'Carpets vacuumed and clean', points: 3 },
+      { id: 'floor-3', label: 'Under carpets clean', points: 2 },
+      { id: 'floor-4', label: 'Corners, edges and under accessible furniture', points: 1 },
+      { id: 'floor-5', label: 'Skirting boards clean', points: 1 },
     ],
   },
   {
-    name: 'Amenities and Guest Supplies',
+    name: 'Final presentation and exit',
     items: [
-      { id: 'amenity-1', label: 'Bathroom amenities complete and correctly presented', points: 4 },
-      { id: 'amenity-2', label: 'Toilet paper and tissues replenished', points: 3 },
-      { id: 'amenity-3', label: 'Guest amenities correctly positioned', points: 3 },
-      { id: 'amenity-4', label: 'DND and HFT door hangers present', points: 2 },
-      { id: 'amenity-5', label: 'Guest information and stationery correctly presented', points: 1 },
-      { id: 'amenity-6', label: 'Waste bins empty and clean', points: 2 },
-    ],
-  },
-  {
-    name: 'Minibar and Coffee Facilities',
-    items: [
-      { id: 'minibar-1', label: 'Minibar correctly stocked', points: 3 },
-      { id: 'minibar-2', label: 'Minibar products checked for expiry dates', points: 2 },
-      { id: 'minibar-3', label: 'Nespresso machine clean and ready', points: 2 },
-      { id: 'minibar-4', label: 'Kettle clean and ready', points: 1 },
-      { id: 'minibar-5', label: 'Cups and coffee accessories complete and clean', points: 2 },
-    ],
-  },
-  {
-    name: 'Floors and Final Presentation',
-    items: [
-      { id: 'final-1', label: 'Floor properly vacuumed and mopped', points: 5 },
-      { id: 'final-2', label: 'Room furniture and accessories correctly arranged', points: 3 },
-      { id: 'final-3', label: 'Final visual presentation meets hotel standard', points: 3 },
-      { id: 'final-4', label: 'Lights and room equipment checked', points: 2 },
-      { id: 'final-5', label: 'Maintenance or cleanliness issues identified and reported', points: 2 },
+      { id: 'final-1', label: 'Overall room presentation', points: 2 },
+      { id: 'final-2', label: 'Lighting and room temperature', points: 1 },
+      { id: 'final-3', label: 'Curtains correctly positioned', points: 1 },
+      { id: 'final-4', label: 'No cleaning equipment or belongings left behind; final visual check', points: 1 },
     ],
   },
 ];
@@ -162,7 +172,7 @@ const defaultState = {
   supervisors: defaultSupervisors,
   inspections: [],
   timePlan: [],
-  version: 'HVN-100-v1',
+  version: 'HVN-100-v2',
   sections: JSON.parse(JSON.stringify(baseSections)),
   activeSection: 0,
   draftSections: JSON.parse(JSON.stringify(baseSections)),
@@ -194,8 +204,12 @@ const loadState = () => {
         })
         : [],
       supervisors: Array.isArray(parsed.supervisors) ? parsed.supervisors : defaultSupervisors,
-      sections: parsed.sections?.length ? parsed.sections : JSON.parse(JSON.stringify(baseSections)),
-      draftSections: parsed.draftSections?.length ? parsed.draftSections : JSON.parse(JSON.stringify(baseSections)),
+      sections: /^HVN-100-v(?:[2-9]|[1-9][0-9]+)/.test(parsed.version || '') && parsed.sections?.length
+        ? parsed.sections
+        : JSON.parse(JSON.stringify(baseSections)),
+      draftSections: /^HVN-100-v(?:[2-9]|[1-9][0-9]+)/.test(parsed.version || '') && parsed.draftSections?.length
+        ? parsed.draftSections
+        : JSON.parse(JSON.stringify(baseSections)),
     };
   } catch {
     return structuredClone(defaultState);
@@ -765,6 +779,10 @@ const renderInspections = () => {
           <div class="label">Failed items</div>
           <div class="value" id="score-fails">0</div>
         </div>
+        <div class="score-box">
+          <div class="label">Assessment</div>
+          <div class="value" id="score-assessment">Unsatisfactory</div>
+        </div>
       </div>
 
       <form id="inspection-form">
@@ -864,6 +882,14 @@ const renderInspections = () => {
                           <option value="Housekeeper">Housekeeper</option>
                           <option value="Supervisor">Supervisor</option>
                           <option value="Maintenance">Maintenance</option>
+                        </select>
+                      </div>
+                      <div class="failure-field">
+                        <label class="field" for="correction-action-${item.id}"><span>Correction action</span></label>
+                        <select id="correction-action-${item.id}" class="correction-action-field">
+                          <option value="">Select correction action</option>
+                          <option value="Corrected immediately">Corrected immediately</option>
+                          <option value="Sent back">Sent back</option>
                         </select>
                       </div>
                       <div class="failure-field">
@@ -1726,28 +1752,51 @@ const attachEventHandlers = () => {
       let earned = 0;
       let failed = 0;
 
-      state.sections.forEach((section) => {
-        section.items.forEach((item) => {
-          totalPossible += item.points;
+      for (const section of state.sections) {
+        for (const item of section.items) {
           const selected = document.querySelector(`input[name="result-${item.id}"]:checked`);
-          const value = selected?.value || 'fail';
+          const value = selected?.value;
+          if (!value) {
+            window.alert(`Answer every checklist item. Missing: ${item.label}`);
+            return;
+          }
+          if (value !== 'na') {
+            totalPossible += item.points;
+          }
           if (value === 'pass') {
             earned += item.points;
           } else if (value === 'fail') {
             failed += 1;
           }
+          const description = value === 'fail'
+            ? document.getElementById(`issue-${item.id}`)?.value.trim() || ''
+            : '';
+          if (value === 'fail' && !description) {
+            window.alert(`Add a correction comment for: ${item.label}`);
+            document.getElementById(`issue-${item.id}`)?.focus();
+            return;
+          }
+          const correctionAction = value === 'fail'
+            ? document.getElementById(`correction-action-${item.id}`)?.value || ''
+            : '';
+          if (value === 'fail' && !correctionAction) {
+            window.alert(`Record whether the employee corrected immediately or was sent back for: ${item.label}`);
+            document.getElementById(`correction-action-${item.id}`)?.focus();
+            return;
+          }
           const correction = value === 'fail' ? {
-            description: document.getElementById(`issue-${item.id}`)?.value || '',
+            description,
             responsibility: document.getElementById(`responsibility-${item.id}`)?.value || '',
+            correctionAction,
             photos: getEmployeeAlbum(getEmployee(employeeId))
               .filter((photo) => photo.itemId === item.id && photo.date === date && photo.room === room)
                 .map((photo) => ({ id: photo.id, name: photo.name, url: photo.url, driveUrl: photo.driveUrl })),
           } : null;
           results.push({ itemId: item.id, category: section.name, value, label: item.label, points: item.points, correction });
-        });
-      });
+        }
+      }
 
-      const percent = Math.round((earned / totalPossible) * 100);
+      const percent = totalPossible ? Math.round((earned / totalPossible) * 100) : 0;
       const inspection = {
         id: crypto.randomUUID(),
         date,
@@ -1865,6 +1914,14 @@ const updateRoomTimePreview = () => {
   varianceElement.textContent = `${actualMinutes} min actual · ${formatTimeVariance(actualMinutes, standard.minutes)}`;
 };
 
+const getAssessment = (percent) => {
+  if (percent >= 97) return 'Excellent';
+  if (percent >= 93) return 'Very good';
+  if (percent >= 90) return 'Good';
+  if (percent >= 85) return 'Needs improvement';
+  return 'Unsatisfactory';
+};
+
 const updateInspectionScore = () => {
   let points = 0;
   let possible = 0;
@@ -1872,10 +1929,11 @@ const updateInspectionScore = () => {
 
   state.sections.forEach((section) => {
     section.items.forEach((item) => {
-      possible += item.points;
       const checked = document.querySelector(`input[name="result-${item.id}"]:checked`);
       if (!checked) return;
       const value = checked.value;
+      if (value === 'na') return;
+      possible += item.points;
       if (value === 'pass') points += item.points;
       if (value === 'fail') failed += 1;
     });
@@ -1884,10 +1942,13 @@ const updateInspectionScore = () => {
   const scorePoints = document.getElementById('score-points');
   const scorePercent = document.getElementById('score-percent');
   const scoreFails = document.getElementById('score-fails');
+  const scoreAssessment = document.getElementById('score-assessment');
+  const percent = possible ? Math.round((points / possible) * 100) : 0;
 
   if (scorePoints) scorePoints.textContent = `${points} / ${possible}`;
-  if (scorePercent) scorePercent.textContent = `${Math.round((points / Math.max(possible, 1)) * 100)}%`;
+  if (scorePercent) scorePercent.textContent = `${percent}%`;
   if (scoreFails) scoreFails.textContent = String(failed);
+  if (scoreAssessment) scoreAssessment.textContent = getAssessment(percent);
 };
 
 const setActiveSection = (sectionIndex) => {
@@ -1901,7 +1962,10 @@ const setActiveSection = (sectionIndex) => {
   });
   saveState();
   if (state.activeSection !== previousSection) {
-    document.getElementById('checklist-standard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    requestAnimationFrame(() => {
+      document.querySelector(`[data-section-panel="${state.activeSection}"] h3`)
+        ?.scrollIntoView({ behavior: 'auto', block: 'start' });
+    });
   }
 };
 
