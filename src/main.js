@@ -120,10 +120,10 @@ const baseSections = [
 ];
 
 const defaultEmployees = [
-  { id: 'emp-1', name: 'Noor van Dijk', startDate: '2024-01-15', contractType: 'Permanent', active: true, status: 'active', isArchived: false, albumFolderId: '', photos: [] },
-  { id: 'emp-2', name: 'Samira El Amrani', startDate: '2024-03-04', contractType: 'Fixed-term', active: true, status: 'active', isArchived: false, albumFolderId: '', photos: [] },
-  { id: 'emp-3', name: 'Luca de Vries', startDate: '2024-06-10', contractType: 'On-call', active: true, status: 'active', isArchived: false, albumFolderId: '', photos: [] },
-  { id: 'emp-4', name: 'Ari Hassan', startDate: '2024-08-12', contractType: 'Permanent', active: false, status: 'inactive', isArchived: true, albumFolderId: '', photos: [] },
+  { id: 'emp-1', name: 'Noor van Dijk', startDate: '2024-01-15', contractType: 'Fixed-hours', active: true, status: 'active', isArchived: false, albumFolderId: '', photos: [] },
+  { id: 'emp-2', name: 'Samira El Amrani', startDate: '2024-03-04', contractType: '0-hours', active: true, status: 'active', isArchived: false, albumFolderId: '', photos: [] },
+  { id: 'emp-3', name: 'Luca de Vries', startDate: '2024-06-10', contractType: 'Fixed-hours', active: true, status: 'active', isArchived: false, albumFolderId: '', photos: [] },
+  { id: 'emp-4', name: 'Ari Hassan', startDate: '2024-08-12', contractType: '0-hours', active: false, status: 'inactive', isArchived: true, albumFolderId: '', photos: [] },
 ];
 
 const rooms = [
@@ -997,9 +997,8 @@ const renderEmployees = () => {
             <label for="new-employee-contract-type">Contract type</label>
             <select id="new-employee-contract-type" name="contractType" required>
               <option value="">Select contract type</option>
-              <option value="Permanent">Permanent</option>
-              <option value="Fixed-term">Fixed-term</option>
-              <option value="On-call">On-call</option>
+              <option value="Fixed-hours">Fixed-hours</option>
+              <option value="0-hours">0-hours</option>
             </select>
           </div>
         </div>
