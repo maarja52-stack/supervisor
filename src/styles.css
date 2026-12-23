@@ -705,6 +705,41 @@ textarea {
   color: #f3e5b5;
 }
 
+.file-button.photo-uploading {
+  pointer-events: none;
+  opacity: 0.72;
+  cursor: wait;
+}
+
+.file-button.photo-uploading .photo-upload-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.file-button.photo-uploading .photo-upload-label::before,
+.photo-upload-status::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: photo-upload-spin 0.75s linear infinite;
+}
+
+.photo-upload-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+}
+
+@keyframes photo-upload-spin {
+  to { transform: rotate(360deg); }
+}
+
 .failure-photo-preview:not(:empty) {
   display: flex;
   align-items: center;
@@ -843,7 +878,7 @@ textarea {
 
 .album-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  grid-template-columns: repeat(5, minmax(100px, 1fr));
   gap: 10px;
   margin-top: 12px;
 }
@@ -854,7 +889,9 @@ textarea {
   background: #fff;
   overflow: hidden;
 }
-
+.photo-preview-link {
+  display: block;
+}
 .photo-card img {
   display: block;
   width: 100%;
@@ -877,9 +914,12 @@ textarea {
   overflow-wrap: anywhere;
 }
 
-.fine-print {
-  color: var(--muted);
+.photo-drive-link {
+  margin-top: 3px;
+  color: #8a6af5;
   font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: underline;
 }
 
 .record-details {

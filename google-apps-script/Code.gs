@@ -17,6 +17,37 @@ function authorizeGoogleServices() {
   return { spreadsheet: spreadsheet.getName(), drive: driveName };
 }
 
+function wipeAllAppData() {
+  const sheetDefinitions = [
+    ['Employees', EMPLOYEE_HEADERS],
+    ['Employee_Archive', EMPLOYEE_HEADERS],
+    ['Room_Records', ['id', 'date', 'room', 'status', 'employeeId', 'inspector', 'percent', 'failed', 'positive', 'development', 'scored', 'possible', 'version', 'results', 'corrections', 'createdAt', 'roomCategory', 'standardTimeMinutes', 'timeSpentMinutes']],
+    ['Photo_Metadata', ['photoId', 'employeeId', 'employeeName', 'fileName', 'mimeType', 'driveFileId', 'driveUrl', 'folderId', 'category', 'issue', 'itemId', 'description', 'responsibility', 'date', 'room', 'uploadedAt', 'metadataJson']],
+    ['App_Settings', ['key', 'value', 'updatedAt']],
+  ];
+
+  sheetDefinitions.forEach(([name, headers]) => {
+    const sheet = ensureSheet(name, headers);
+    if (sheet.getMaxRows() > 1) {
+      sheet.deleteRows(2, sheet.getMaxRows() - 1);
+    }
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+  });
+
+  const root = DriveApp.getRootFolder();
+  ['Employee Photos', 'Archived Employee Photos'].forEach((folderName) => {
+    const folders = root.getFoldersByName(folderName);
+    while (folders.hasNext()) {
+      folders.next().setTrashed(true);
+    }
+  });
+
+  return {
+    ok: true,
+    message: 'All app sheet rows and employee photo folders were wiped.',
+  };
+}
+
 function doPost(e) {
   const requestId = e && e.parameter && e.parameter.requestId ? e.parameter.requestId : '';
   const formRequest = e && e.parameter && e.parameter.request ? e.parameter.request : '';

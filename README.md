@@ -10,6 +10,8 @@ Vite-based housekeeping quality app. Working state is stored in the browser. Whe
 2. Replace its `Code.gs` with `google-apps-script/Code.gs` from this repository and save.
 3. Run `authorizeGoogleServices` once in the Apps Script editor and grant the requested Sheets and Drive permissions.
 4. Deploy as a **Web app**, executing as **Me**, with access set to **Anyone**. Copy the deployment URL ending in `/exec`.
+
+To permanently remove all existing app data, run `wipeAllAppData` once in the Apps Script editor. It clears the five app sheets and trashes the `Employee Photos` and `Archived Employee Photos` folders; it does not expose the wipe operation through the public web API.
 5. Set `GOOGLE_SCRIPT_URL` in `src/config.js` to that `/exec` URL, then build and deploy the frontend.
 
 The script creates `Employees` (including starting date and contract type), `Employee_Archive`, `Room_Records`, `Photo_Metadata`, and `App_Settings` tabs, plus employee photo folders, as needed. Archiving moves the employee's row from `Employees` to `Employee_Archive`; restoring moves it back. Existing rows marked archived are moved when the API is opened or employee data is listed. New employee profiles can be added from the Employees page with a starting date and a permanent, fixed-term, or on-call contract type. Employee, inspection, and supervisor settings are synced through Google when changed, and the app loads the shared employee, inspection, photo, and supervisor data from Google when it opens. Uploaded photos are shared as "anyone with the link" so the app can display them on other devices without Google sign-in. Existing browser data is not automatically backfilled to Sheets.

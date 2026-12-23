@@ -219,7 +219,7 @@ const loadState = () => {
 let state = loadState();
 const viewHistory = [];
 let generatedReport = null;
-let selectedHistoryRoom = '101';
+let selectedHistoryRoom = '';
 let selectedHistoryEmployee = '';
 
 const saveState = () => {
@@ -349,6 +349,16 @@ const syncSharedDataFromGoogle = async () => {
   } catch (error) {
     reportGoogleSyncError('Shared data sync failed', error);
   }
+};
+
+const setPhotoUploadState = (input, loading, label) => {
+  input.disabled = loading;
+  const button = input.closest('label');
+  if (!button) return;
+  button.classList.toggle('photo-uploading', loading);
+  button.setAttribute('aria-busy', loading ? 'true' : 'false');
+  const labelElement = button.querySelector('.photo-upload-label');
+  if (labelElement) labelElement.textContent = label;
 };
 
 const compressPhoto = async (file) => {
@@ -894,7 +904,7 @@ const renderInspections = () => {
                       </div>
                       <div class="failure-field">
                         <label class="btn small secondary file-button failure-photo-button">
-                          Take or attach photo
+                          <span class="photo-upload-label">Take or attach photo</span>
                           <input id="failure-photo-${item.id}" type="file" accept="image/*" capture="environment" data-failure-photo="${item.id}" hidden />
                         </label>
                         <div id="failure-photo-preview-${item.id}" class="failure-photo-preview" aria-live="polite"></div>
@@ -937,7 +947,9 @@ const renderEmployees = () => {
     const records = state.inspections.filter((inspection) => inspection.employeeId === employee.id);
     const avg = records.length ? Math.round(records.reduce((sum, item) => sum + item.percent, 0) / records.length) : 0;
     const failures = records.reduce((sum, item) => sum + item.failed, 0);
-    const album = getEmployeeAlbum(employee);
+    const album = [...getEmployeeAlbum(employee)].sort((left, right) =>
+      String(right.uploadedAt || right.date || '').localeCompare(String(left.uploadedAt || left.date || ''))
+    ).slice(0, 5);
     return { employee, records, avg, failures, album };
   });
 
@@ -1005,7 +1017,7 @@ const renderEmployees = () => {
             <div class="album-panel">
               <div class="album-controls">
                 <label class="btn small secondary file-button">
-                  Upload photo
+                  <span class="photo-upload-label">Upload photo</span>
                   <input type="file" accept="image/*" data-upload-employee="${employee.id}" hidden />
                 </label>
                 <button type="button" class="btn small secondary archive-employee" data-employee-id="${employee.id}">
@@ -1014,19 +1026,27 @@ const renderEmployees = () => {
                 <button type="button" class="btn small danger delete-employee" data-employee-id="${employee.id}">
                   Delete
                 </button>
+                ${employee.albumFolderId ? `<a class="btn small secondary" href="https://drive.google.com/drive/folders/${encodeURIComponent(employee.albumFolderId)}" target="_blank" rel="noopener noreferrer">Open Google Drive folder</a>` : ''}
               </div>
 
               <div class="album-grid">
-                ${album.length ? album.map((photo) => `
-                  <div class="photo-card">
-                    <img src="${photo.url}" alt="${photo.name}" />
-                    <div class="photo-meta">
-                      <span>${photo.name}</span>
-                      ${photo.category ? `<small>${photo.category}${photo.issue ? ` · ${photo.issue}` : ''}</small>` : ''}
-                      <small>${photo.room ? `Room ${photo.room} · ` : ''}${photo.date ? formatDate(photo.date) : photo.uploadedAt ? formatDate(photo.uploadedAt.slice(0, 10)) : 'Stored'}</small>
+                ${album.length ? album.map((photo) => {
+                  const driveUrl = photo.driveUrl || (photo.googleId ? `https://drive.google.com/uc?export=view&id=${encodeURIComponent(photo.googleId)}` : '');
+                  const previewUrl = driveUrl || photo.url;
+                  return `
+                    <div class="photo-card">
+                      ${driveUrl
+                        ? `<a class="photo-preview-link" href="${escapeHtml(driveUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${escapeHtml(photo.name)} in Google Drive"><img src="${escapeHtml(previewUrl)}" alt="${escapeHtml(photo.name)}" /></a>`
+                        : `<img src="${escapeHtml(previewUrl)}" alt="${escapeHtml(photo.name)}" />`}
+                      <div class="photo-meta">
+                        <span>${escapeHtml(photo.name)}</span>
+                        ${photo.category ? `<small>${escapeHtml(photo.category)}${photo.issue ? ` · ${escapeHtml(photo.issue)}` : ''}</small>` : ''}
+                        <small>${photo.room ? `Room ${escapeHtml(photo.room)} · ` : ''}${photo.date ? formatDate(photo.date) : photo.uploadedAt ? formatDate(photo.uploadedAt.slice(0, 10)) : 'Stored'}</small>
+                        ${driveUrl ? `<a class="photo-drive-link" href="${escapeHtml(driveUrl)}" target="_blank" rel="noopener noreferrer">View in Google Drive</a>` : ''}
+                      </div>
                     </div>
-                  </div>
-                `).join('') : '<div class="fine-print">No photo album yet for this employee.</div>'}
+                  `;
+                }).join('') : '<div class="fine-print">No photo album yet for this employee.</div>'}
               </div>
             </div>
           </article>
@@ -1041,10 +1061,12 @@ const renderHistory = () => {
   const selectedEmployee = document.querySelector('#history-employee')?.value ?? selectedHistoryEmployee;
   selectedHistoryRoom = selectedRoom;
   selectedHistoryEmployee = selectedEmployee;
-  const roomInspections = state.inspections.filter((inspection) => (
-    inspection.room === selectedRoom
-    && (!selectedEmployee || inspection.employeeId === selectedEmployee)
-  ));
+  const filteredInspections = state.inspections
+    .filter((inspection) => (
+      (!selectedRoom || inspection.room === selectedRoom)
+      && (!selectedEmployee || inspection.employeeId === selectedEmployee)
+    ))
+    .sort((left, right) => String(right.date).localeCompare(String(left.date)));
 
   return `
     <section class="section active">
@@ -1059,6 +1081,7 @@ const renderHistory = () => {
         <div class="field">
           <label for="history-room">Filter by room</label>
           <select id="history-room">
+            <option value="" ${selectedRoom ? '' : 'selected'}>All rooms</option>
             ${rooms.map((room) => `<option value="${room.number}" ${room.number === selectedRoom ? 'selected' : ''}>Room ${room.number}</option>`).join('')}
           </select>
         </div>
@@ -1072,7 +1095,7 @@ const renderHistory = () => {
       </div>
 
       <div class="history-list">
-        ${roomInspections.length ? roomInspections.map((inspection) => {
+        ${filteredInspections.length ? filteredInspections.map((inspection) => {
           const timing = getInspectionTiming(inspection);
           return `
           <article class="surface history-card">
@@ -1088,9 +1111,10 @@ const renderHistory = () => {
                 <input id="inspection-time-${escapeHtml(inspection.id)}" type="number" min="0" step="1" inputmode="numeric" data-inspection-time="${escapeHtml(inspection.id)}" value="${escapeHtml(inspection.timeSpentMinutes ?? '')}" placeholder="Not recorded" />
               </div>
               <button type="button" class="btn secondary small" data-save-inspection-time="${escapeHtml(inspection.id)}">Save time</button>
+              <span id="inspection-time-status-${escapeHtml(inspection.id)}" class="fine-print" aria-live="polite"></span>
               <span class="fine-print">${timing ? `Standard: ${timing.standardMinutes} min (${escapeHtml(timing.category)})` : `${escapeHtml(inspection.roomCategory || getRoomTimeStandard(inspection.room)?.category || 'Room')} standard: ${Number(inspection.standardTimeMinutes) || getRoomTimeStandard(inspection.room)?.minutes || '—'} min`}</span>
             </div>
-            <div class="fine-print room-time-record" style="margin-top:6px;">${timing ? `${timing.actualMinutes} min actual · ${formatTimeVariance(timing.actualMinutes, timing.standardMinutes)}` : 'Time not recorded'}</div>
+            <div id="room-time-record-${escapeHtml(inspection.id)}" class="fine-print room-time-record" style="margin-top:6px;">${timing ? `${timing.actualMinutes} min actual · ${formatTimeVariance(timing.actualMinutes, timing.standardMinutes)}` : 'Time not recorded'}</div>
             ${inspection.results?.length ? `
               <details class="record-details">
                 <summary>Checklist results · ${inspection.version || 'Standard'}</summary>
@@ -1307,6 +1331,31 @@ const attachEventHandlers = () => {
     if (target.id === 'inspection-date') {
       state.workingDate = target.value || todayISO();
       saveState();
+      return;
+    }
+
+    if (target.matches('[data-inspection-time]')) {
+      const inspectionId = target.dataset.inspectionTime;
+      const inspection = state.inspections.find((item) => item.id === inspectionId);
+      if (!inspection) return;
+
+      const value = target.value;
+      if (value !== '' && (!Number.isInteger(Number(value)) || Number(value) < 0)) return;
+
+      const preview = value === ''
+        ? null
+        : getInspectionTiming({ ...inspection, timeSpentMinutes: Number(value) });
+      const varianceElement = document.getElementById(`room-time-record-${inspectionId}`);
+      if (varianceElement) {
+        varianceElement.textContent = preview
+          ? `${preview.actualMinutes} min actual · ${formatTimeVariance(preview.actualMinutes, preview.standardMinutes)}`
+          : 'Time not recorded';
+      }
+
+      const saveButton = document.querySelector(`[data-save-inspection-time="${inspectionId}"]`);
+      if (saveButton) saveButton.textContent = 'Save time';
+      const statusElement = document.getElementById(`inspection-time-status-${inspectionId}`);
+      if (statusElement) statusElement.textContent = '';
     }
   });
 
@@ -1358,6 +1407,15 @@ const attachEventHandlers = () => {
 
       const description = document.getElementById(`issue-${itemId}`)?.value || '';
       const responsibility = document.getElementById(`responsibility-${itemId}`)?.value || '';
+      setPhotoUploadState(target, true, 'Adding photo...');
+      const preview = document.getElementById(`failure-photo-preview-${itemId}`);
+      if (preview) {
+        preview.replaceChildren();
+        const loading = document.createElement('span');
+        loading.className = 'photo-upload-status';
+        loading.textContent = 'Uploading photo...';
+        preview.append(loading);
+      }
       const reader = new FileReader();
 
       reader.onload = async () => {
@@ -1366,6 +1424,8 @@ const attachEventHandlers = () => {
           compressedPhoto = await compressPhoto(file);
         } catch (error) {
           console.error('Could not process inspection photo.', error);
+          setPhotoUploadState(target, false, 'Take or attach photo');
+          if (preview) preview.textContent = 'Photo could not be opened.';
           window.alert(error.message || 'Could not process the selected photo.');
           return;
         }
@@ -1422,7 +1482,7 @@ const attachEventHandlers = () => {
         saveState();
         await syncEmployeeToGoogle(getEmployee(employeeId));
 
-        const preview = document.getElementById(`failure-photo-preview-${itemId}`);
+        setPhotoUploadState(target, false, 'Take or attach photo');
         if (preview) {
           preview.replaceChildren();
           const image = document.createElement('img');
@@ -1444,6 +1504,7 @@ const attachEventHandlers = () => {
 
       const employeeId = target.dataset.uploadEmployee;
       const employee = getEmployee(employeeId);
+      setPhotoUploadState(target, true, 'Adding photo...');
       const reader = new FileReader();
 
       reader.onload = async () => {
@@ -1452,6 +1513,7 @@ const attachEventHandlers = () => {
           compressedPhoto = await compressPhoto(file);
         } catch (error) {
           console.error('Could not process employee photo.', error);
+          setPhotoUploadState(target, false, 'Upload photo');
           window.alert(error.message || 'Could not process the selected photo.');
           return;
         }
@@ -1575,7 +1637,17 @@ const attachEventHandlers = () => {
       inspection.timeSpentMinutes = value === '' ? '' : Number(value);
       saveState();
       syncInspectionToGoogle(inspection);
-      renderNavigation();
+
+      const timing = getInspectionTiming(inspection);
+      const varianceElement = document.getElementById(`room-time-record-${inspectionId}`);
+      if (varianceElement) {
+        varianceElement.textContent = timing
+          ? `${timing.actualMinutes} min actual · ${formatTimeVariance(timing.actualMinutes, timing.standardMinutes)}`
+          : 'Time not recorded';
+      }
+      const statusElement = document.getElementById(`inspection-time-status-${inspectionId}`);
+      if (statusElement) statusElement.textContent = 'Time saved';
+      target.textContent = 'Saved';
       return;
     }
 
@@ -1615,7 +1687,11 @@ const attachEventHandlers = () => {
           .sort((left, right) => String(right.date).localeCompare(String(left.date))),
       };
       renderNavigation();
-      if (shouldPrint) window.print();
+      if (shouldPrint) {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => window.print());
+        });
+      }
       return;
     }
 
