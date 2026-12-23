@@ -507,7 +507,7 @@ const renderNavigation = () => {
       <aside class="sidebar">
         <div>
           <div class="brand">V<span class="amp">&amp;</span>HIS</div>
-          <p class="sidebar-caption">Nesplein · Housekeeping performance</p>
+          <p class="sidebar-caption">Housekeeping performance</p>
           <div class="tag" style="margin-top: 16px;">Housekeeping</div>
         </div>
         <nav class="desktop-nav" aria-label="Main navigation" style="margin-top: 24px; display:grid; gap:10px;">
